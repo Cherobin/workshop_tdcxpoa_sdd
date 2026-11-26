@@ -6,7 +6,8 @@
 2. [Estrutura do Sistema](#estrutura-do-sistema)
 3. [Rules (Governança)](#rules-governança)
 4. [Scripts](#scripts)
-5. [Bootstrap Workflows](#bootstrap-workflows)
+5. [Hooks (pre/post)](#hooks-prepost--só-claude-code)
+6. [Bootstrap Workflows](#bootstrap-workflows)
 6. [Roadmap Pipeline](#roadmap-pipeline)
 7. [Validation Workflows](#validation-workflows)
 8. [Artifacts SDD](#artifacts-sdd)
@@ -17,20 +18,29 @@
 
 ## Visão Geral
 
-O SDD é um framework de governança de desenvolvimento que impõe disciplina através de especificações formais antes da implementação. O sistema está implementado no diretório `framework/` e consiste em:
+O SDD é um framework de governança de desenvolvimento que impõe disciplina através de especificações formais antes da implementação. A **fonte de verdade** é o diretório `framework/`, que consiste em:
 
+- **27 Commands** (workflows que viram `/comandos`): 11 Bootstrap, 4 Roadmap, 8 Validation, 4 Utility (`sdd` conductor, `ticket-to-sdd`, `compare-spec-vs-implementation`, `generate-enforcement`)
 - **2 Rules** (sempre ativos): Governança aplicada em toda interação
+- **2 Hooks** pre/post em Python (só Claude Code): `scope_guard` (PreToolUse) + `compile_check` (PostToolUse) — gates determinísticos
 - **1 Script** (3 variantes: `.sh` / `.ps1` / `.bat`): Detecção de trabalho paralelo
-- **10 Bootstrap Workflows**: Inicialização de artifacts base
-- **4 Roadmap Workflows**: Pipeline de desenvolvimento de features
-- **8 Validation Workflows**: Validações de qualidade
-- **4 Utility Workflows**: `sdd` (conductor), `ticket-to-sdd`, `compare-spec-vs-implementation`, `generate-enforcement`
 
-**Total: 27 workflows.** Novo no repo? **`/sdd-init`** calibra o framework, depois **`/sdd`** (conductor) pergunta o que fazer e conduz o pipeline. A fonte de verdade dos slash commands é `framework/commands/`; se esta contagem divergir dos arquivos, confie nos arquivos.
+**Total: 27 workflows.** A fonte de verdade dos slash commands é `framework/commands/`; se esta contagem divergir dos arquivos, confie nos arquivos.
 
-> **Padrão de referência central:** `sdd-eld/reference/` guarda o "golden standard" da organização. `/build-reference-standard` popula; `/audit-against-standard` audita um projeto contra ele, lista os desvios e gera o spec/plan/tasks de conformação (parando antes de implementar).
+### Como é instalado (multi-ferramenta)
+
+`framework/` é **neutro**. Um instalador materializa o layout que cada ferramenta entende — você **não** edita as pastas geradas, edita `framework/` e re-roda o instalador:
+
+```bash
+bash install.sh --claude      # ou: windsurf · cursor · opencode · copilot · cline · roo · aider
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Tool claude   # Windows
+```
+
+Cada comando vira `/nome` (ex.: `framework/commands/sdd.md` → `/sdd`). Depois de instalar, **reinicie a ferramenta** e rode `/sdd`. Passo a passo para iniciantes em `QUICK-START.md`; mapeamento por ferramenta (e os hooks) em `../README.md`.
+
+> **Padrão de referência central:** `reference/` guarda o "golden standard" da organização. `/build-reference-standard` popula; `/audit-against-standard` audita um projeto contra ele, lista os desvios e gera o spec/plan/tasks de conformação (parando antes de implementar).
 >
-> **Objetivos (goal-driven):** `sdd-eld/reference/objectives/` traz pacotes de diagnóstico (performance, security, reliability, cost, dependencies, observability, maintainability, accessibility — extensível). `/objective-to-sdd` recebe um objetivo difuso ("está lento", "atualizar as libs"), diagnostica o código, e gera o spec/plan/tasks de remediação. Ver `reference/README.md` e `reference/objectives/README.md`.
+> **Objetivos (goal-driven):** `reference/objectives/` traz pacotes de diagnóstico (performance, security, reliability, cost, dependencies, observability, maintainability, accessibility — extensível). `/objective-to-sdd` recebe um objetivo difuso ("está lento", "atualizar as libs"), diagnostica o código, e gera o spec/plan/tasks de remediação. Ver `reference/README.md` e `reference/objectives/README.md`.
 
 ### Princípio Fundamental
 
@@ -803,64 +813,40 @@ Imagine que desenvolver software é como construir uma casa. O SDD funciona assi
 ## Estrutura do Sistema
 
 ```
-framework/
-├── rules/                          # Governança (sempre ativa)
+framework/                          # FONTE NEUTRA (edite aqui; o instalador gera o layout da ferramenta)
+├── commands/                       # 27 workflows → viram /comandos na sua ferramenta
+│   ├── Bootstrap (11): sdd-init, bootstrap-* (brownfield, constitution, coding-conventions,
+│   │                   glossary, select-examples, generate-examples, multi-project, business-rules),
+│   │                   build-reference-standard, auto-sdd-bootstrap
+│   ├── Roadmap (4):    roadmap-create-spec · roadmap-plan · roadmap-tasks · roadmap-implement
+│   ├── Validation (8): validate-ticket-quality · spec-delta-markers · validate-spec-size ·
+│   │                   validate-implementation · validate-artifact-staleness · validate-business-rules ·
+│   │                   audit-against-standard · objective-to-sdd
+│   └── Utility (4):    sdd (conductor) · ticket-to-sdd · compare-spec-vs-implementation · generate-enforcement
+├── rules/                          # Governança sempre-ativa
 │   ├── checkpoint-discipline.md    # 5 checkpoints obrigatórios + 3 soft
-│   └── sdd-principles.md          # 10 princípios SDD binding
-│
-├── scripts/                        # Scripts auxiliares (3 variantes cross-platform)
-│   ├── scan-neighbors.sh          # Detecção de branches paralelas (bash/Linux/macOS)
-│   ├── scan-neighbors.ps1         # Variante PowerShell (Windows)
-│   └── scan-neighbors.bat         # Variante batch (Windows)
-│
-└── workflows/                      # 27 workflows  (comece por /sdd-init e /sdd)
-    ├── Bootstrap (11)
-    │   ├── sdd-init.md              # ← calibra o framework ao repo (1x)
-    │   ├── bootstrap-brownfield.md
-    │   ├── bootstrap-constitution.md
-    │   ├── bootstrap-coding-conventions.md
-    │   ├── bootstrap-glossary.md
-    │   ├── bootstrap-select-examples.md
-    │   ├── bootstrap-generate-examples.md
-    │   ├── bootstrap-multi-project.md
-    │   ├── bootstrap-business-rules.md
-    │   ├── build-reference-standard.md
-    │   └── auto-sdd-bootstrap.md
-    │
-    ├── Roadmap Pipeline (4)
-    │   ├── roadmap-create-spec.md
-    │   ├── roadmap-plan.md
-    │   ├── roadmap-tasks.md
-    │   └── roadmap-implement.md
-    │
-    ├── Validation (8)
-    │   ├── validate-ticket-quality.md
-    │   ├── spec-delta-markers.md
-    │   ├── validate-spec-size.md
-    │   ├── validate-implementation.md
-    │   ├── validate-artifact-staleness.md
-    │   ├── validate-business-rules.md
-    │   ├── audit-against-standard.md
-    │   └── objective-to-sdd.md
-    │
-    └── Utility (4)
-        ├── sdd.md                   # ← conductor / porta da frente interativa
-        ├── ticket-to-sdd.md
-        ├── compare-spec-vs-implementation.md
-        └── generate-enforcement.md
+│   └── sdd-principles.md           # 10 princípios SDD binding
+├── hooks/                          # Hooks pre/post em Python (Claude Code) — determinísticos, zero speclok
+│   ├── scope_guard.py              # PreToolUse: bloqueia (exit 2) edição fora do escopo da task ativa
+│   ├── compile_check.py            # PostToolUse: roda o build do config e devolve os primeiros erros
+│   └── _common.py · sdd.config.example.yaml
+├── scripts/                        # scan-neighbors (.sh/.ps1/.bat) — detecção de trabalho paralelo
+└── docs/                           # QUICK-START.md · FRAMEWORK-REFERENCE.md (este arquivo)
 ```
 
-Estrutura de topo do framework:
+Estrutura de topo do repositório:
 ```
-sdd-eld/
-├── AGENTS.md                 # contexto do projeto (placeholders calibráveis)
-├── dependencies.example.yaml # schema do registry (o real é gerado por descoberta)
-├── reference/                # PADRÃO DE REFERÊNCIA central (golden standard)
-│   ├── README.md             # conceito, precedência, como popular
-│   └── objectives/           # 8 pacotes: performance, security, reliability, cost, dependencies, observability, maintainability, accessibility
-├── shared/glossary.md        # vocabulário compartilhado (fatia do padrão)
-├── skills/                   # 3 skills de bootstrap/análise
-└── framework/                # rules, scripts, workflows
+<repo>/                        # a pasta do framework (clonável / dropável)
+├── install.sh · install.ps1   # materializam framework/ na sua ferramenta (8 alvos)
+├── README.md                  # visão geral + instalação
+├── AGENTS.md                  # contexto do projeto (placeholders calibráveis)
+├── dependencies.example.yaml  # schema do registry (o real é gerado por descoberta)
+├── reference/                 # PADRÃO DE REFERÊNCIA central (golden standard)
+│   ├── README.md              # conceito, precedência, como popular
+│   └── objectives/            # 8 pacotes: performance, security, reliability, cost, dependencies, observability, maintainability, accessibility
+├── shared/glossary.md         # vocabulário compartilhado (fatia do padrão)
+├── skills/                    # 3 skills de bootstrap/análise
+└── framework/                 # FONTE NEUTRA (ver acima)
 ```
 
 **Três portas de entrada** para o pipeline: um **ticket** (`/roadmap-create-spec`), um **padrão estrutural** (`/audit-against-standard`), ou um **objetivo/sintoma** (`/objective-to-sdd`). Todas convergem em spec → plan → tasks → implement.
@@ -958,6 +944,26 @@ bash framework/scripts/scan-neighbors.sh <fase> <jira-id> [padrão-branch]
 **Usado em:**
 - `roadmap-create-spec` (Step 4.7): Detecta overlap conceitual
 - `roadmap-implement` (Step 11): Detecta conflitos pós-implementação
+
+---
+
+## Hooks (pre/post — só Claude Code)
+
+Enquanto as *rules* são governança por prompt (o agente é instruído a honrar), os **hooks** são gates
+**determinísticos em Python** que o modelo não consegue desobedecer. Instalados pelo alvo `--claude`
+(único com mecanismo `settings.json`). Fonte em `framework/hooks/`, zero dependência de speclok/Java.
+
+### scope_guard.py — PreToolUse
+**Dispara:** antes de `Edit|Write|MultiEdit|NotebookEdit`.
+**Faz:** se há uma task ativa (`.sdd/current-task`) e a edição é **fora** de `arquivos_permitidos`, bloqueia (`exit 2`) e devolve a razão ao agente. Sem task ativa → modo `warn` (libera e avisa).
+
+### compile_check.py — PostToolUse
+**Dispara:** depois da edição.
+**Faz:** roda `build.command` do `.sdd/config.yaml`; se falha, devolve as primeiras `max_error_lines` linhas de erro ao agente. Sem comando configurado → no-op.
+
+**Instalação e armamento:** `install --claude` gera `.sdd/hooks/`, `.sdd/config.yaml` (de `sdd.config.example.yaml`), `.sdd/current-task` e o bloco `hooks` no `.claude/settings.json`. **Dormente e fail-open** por padrão (não atrapalha nada). Para armar: escreva o id da task em `.sdd/current-task`, crie `.sdd/tasks/<id>.yaml` com `arquivos_permitidos`, e preencha `build.command`. Requer **PyYAML** (`pip install pyyaml`); sem ele, modo seguro (no-op).
+
+> **3 níveis de enforcement:** (1) prompt/rules [toda ferramenta] · (2) CI via `/generate-enforcement` [CODEOWNERS/branch-protection] · (3) hooks de editor [este — Python no Claude Code].
 
 ---
 
