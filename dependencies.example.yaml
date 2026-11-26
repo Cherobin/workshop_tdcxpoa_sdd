@@ -1,0 +1,83 @@
+# SDD Framework — Project Dependencies (EXAMPLE / TEMPLATE)
+#
+# This EXAMPLE shows the schema. The REAL `dependencies.yaml` is PROJECT-SPECIFIC and is
+# (re)generated per workspace by `/bootstrap-multi-project` (Step 1: discovery). Do NOT
+# hardcode a real project list into the framework — copy this, or let discovery generate it.
+#
+# Names below are fictional and domain-neutral. Two projects are shown only so the
+# depends_on / consumed_by / contracts fields have something to point at.
+
+framework:
+  name: sdd-framework
+  version: 2.0.0
+  owner: "{team}"
+  repository: sdd-eld
+
+# Central reference standard (the golden standard projects are audited against).
+# Populated by /build-reference-standard; used by /audit-against-standard.
+reference:
+  path: reference/            # sdd-eld/reference/
+  source: service-core        # project with is_reference: true (extract mode), or "consolidate"/"elicit"
+
+# Project Registry — one entry per project/module in the workspace (discovery-generated).
+projects:
+
+  service-core:
+    path: service-core
+    description: A service (illustrative)
+    is_reference: true          # golden source for /build-reference-standard (extract mode)
+    tech_stack: "{primary-language}, {framework}, {datastore}"
+    depends_on:
+      - service-common
+    consumed_by: []
+    contracts_exposed:
+      - REST API: /api/core/*
+    sdd_artifacts:
+      - docs/sdd/constitution.md
+      - docs/sdd/glossary.md
+      - docs/sdd/pattern-catalog.md
+      - docs/sdd/protected-areas.md
+
+  service-common:
+    path: service-common
+    description: A shared library (illustrative)
+    tech_stack: "{primary-language}, {framework}"
+    depends_on: []
+    consumed_by:
+      - service-core
+    contracts_exposed:
+      - Library: shared DTOs and utilities
+    sdd_artifacts:
+      - docs/sdd/constitution.md
+      - docs/sdd/glossary.md
+
+# Shared Canonical Terms — promoted when a term appears in 3+ project glossaries with a
+# consistent meaning. (One illustrative entry.)
+shared_terms:
+  - term: Account
+    definition: An individual or organization that owns records in the system
+    aliases: [Customer, Tenant]
+    canonical_source: service-core
+    projects: [core, common]
+
+# Cross-Project Contracts — document each A→B call. (One illustrative entry.)
+contracts:
+  - consumer: service-core
+    provider: service-common
+    contract_type: Library Dependency
+    artifacts:
+      - service-common-*.jar
+    breaking_change_policy: RESTRICTED (shared library affects multiple services)
+
+# Framework Update Propagation
+propagation:
+  mechanism: manual-pull
+  frequency: per-sprint
+  process:
+    - Framework changes committed to sdd-eld/
+    - Projects pull the latest framework version
+    - Local outputs in docs/sdd/ remain project-specific
+    - Shared terms from shared/glossary.md take precedence
+  override_policy:
+    - Local overrides allowed in docs/sdd/overrides/ (exception, not rule)
+    - Document rationale for any override

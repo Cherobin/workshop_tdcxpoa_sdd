@@ -1,0 +1,16 @@
+# Config dos hooks SDD (pre/post) — copiado para .sdd/config.yaml na instalação --claude.
+# Os hooks são FAIL-OPEN e DORMENTES por padrão: sem task ativa e sem build.command,
+# nada é bloqueado. Precisa de PyYAML (pip install pyyaml) para ler tasks/config.
+
+# PreToolUse · guarda de escopo
+scope_guard:
+  # sem task ativa em .sdd/current-task:
+  #   warn  -> avisa e libera (padrão, não atrapalha)
+  #   block -> bloqueia (exige task ativa para qualquer edição)
+  #   allow -> libera em silêncio
+  on_no_active_task: warn
+
+# PostToolUse · checagem de build após cada edição
+build:
+  command: ""            # ex.: "npm run build"  |  "python -m compileall -q src"  |  "mvn -q -o compile"
+  max_error_lines: 3     # quantas linhas de erro devolver ao agente (economia de token)

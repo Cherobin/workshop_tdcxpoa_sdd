@@ -1,0 +1,26 @@
+# Artefatos GERADOS pelo install.sh / install.ps1 — não versionar.
+# A fonte de verdade é framework/. Cada um gera o layout da sua ferramenta.
+.claude/
+.windsurf/
+.cursor/
+.opencode/
+CLAUDE.md
+.clinerules/
+.roo/
+.aider/
+CONVENTIONS.md
+# Copilot (gerado) — não ignorar o .github/ inteiro, só o que o instalador cria:
+.github/prompts/
+.github/copilot-instructions.md
+.github/scripts/
+
+# Gerado pelo install --claude (hooks pre/post) e runtime
+.sdd/
+.sdd-state/
+lib/speclok.jar
+
+# Lixo de SO / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
