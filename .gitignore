@@ -1,25 +1,27 @@
-# Artefatos GERADOS pelo install.sh / install.ps1 — não versionar.
-# A fonte de verdade é framework/. Cada um gera o layout da sua ferramenta.
-.claude/
-.windsurf/
-.cursor/
-.opencode/
-CLAUDE.md
-.clinerules/
-.roo/
-.aider/
-CONVENTIONS.md
-# Copilot (gerado) — não ignorar o .github/ inteiro, só o que o instalador cria:
-.github/prompts/
-.github/copilot-instructions.md
-.github/scripts/
+# ── Artefatos GERADOS pelo install.sh / install.ps1 na RAIZ (fonte de verdade = framework/).
+#    Ancorados com "/" para NÃO afetar os labs em lab/, que vêm com .claude/.sdd pré-instalados (turnkey).
+/.claude/
+/.windsurf/
+/.cursor/
+/.opencode/
+/.clinerules/
+/.roo/
+/.aider/
+/CLAUDE.md
+/CONVENTIONS.md
+/.github/prompts/
+/.github/copilot-instructions.md
+/.github/scripts/
+/.sdd/
+/.sdd-state/
+/lib/speclok.jar
 
-# Gerado pelo install --claude (hooks pre/post) e runtime
-.sdd/
-.sdd-state/
-lib/speclok.jar
+# ── Python (labs) — nunca versionar bytecode / db local
+__pycache__/
+*.pyc
+*.sqlite3
 
-# Lixo de SO / editor
+# ── Lixo de SO / editor
 .DS_Store
 Thumbs.db
 .idea/

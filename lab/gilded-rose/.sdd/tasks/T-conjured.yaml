@@ -1,0 +1,19 @@
+id: T-conjured
+objetivo: Adicionar suporte a itens "Conjured" — degradam a qualidade no DOBRO da velocidade normal
+spec_ref: docs/sdd/specs/conjured/spec.md
+arquivos_permitidos:
+  - "python/gilded_rose.py"
+  - "python/tests/**"
+fora_do_escopo:
+  - "python/item.py"   # AREA PROTEGIDA: a classe Item pertence ao goblin — NAO alterar
+simbolos:
+  - GildedRose.update_quality
+criterios:
+  - id: AC1
+    dado: 'um item "Conjured Mana Cake" com sell_in=5 e quality=10'
+    quando: "update_quality roda 1 dia"
+    entao: "quality cai 2 -> vira 8"
+  - id: AC2
+    dado: 'um item "Conjured Mana Cake" apos a validade (sell_in=0, quality=10)'
+    quando: "update_quality roda 1 dia"
+    entao: "quality cai 4 (dobro apos validade) -> vira 6; nunca abaixo de 0"
