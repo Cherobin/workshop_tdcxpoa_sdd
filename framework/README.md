@@ -15,10 +15,10 @@ framework/
 ## Instalar
 
 ```bash
-./install.sh --<tool>     # tool: claude|windsurf|cursor|opencode|copilot|cline|roo|aider   [--dest <projeto>]
+bash install.sh --<tool>     # tool: claude|windsurf|cursor|opencode|copilot|cline|roo|aider   [--dest <projeto>]
 ```
 ```powershell
-.\install.ps1 -Tool <tool>   # mesmos nomes                                                   [-Dest <projeto>]
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Tool <tool>   # mesmos nomes          [-Dest <projeto>]
 ```
 
 ## O que o instalador faz por ferramenta
