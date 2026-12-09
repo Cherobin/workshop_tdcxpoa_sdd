@@ -1,0 +1,8 @@
+# Normaliza fim de linha. Scripts shell/python DEVEM ficar LF — senão o Git Bash
+# (Windows) quebra no shebang com CRLF ("bad interpreter"). PowerShell/.bat ficam CRLF.
+* text=auto eol=lf
+
+*.sh  text eol=lf
+*.py  text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf

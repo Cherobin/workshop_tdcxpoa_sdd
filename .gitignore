@@ -1,0 +1,28 @@
+# ── Artefatos GERADOS pelo install.sh / install.ps1 na RAIZ (fonte de verdade = framework/).
+#    Ancorados com "/" para NÃO afetar os labs em lab/, que vêm com .claude/.sdd pré-instalados (turnkey).
+/.claude/
+/.windsurf/
+/.cursor/
+/.opencode/
+/.clinerules/
+/.roo/
+/.aider/
+/CLAUDE.md
+/CONVENTIONS.md
+/.github/prompts/
+/.github/copilot-instructions.md
+/.github/scripts/
+/.sdd/
+/.sdd-state/
+/lib/speclok.jar
+
+# ── Python (labs) — nunca versionar bytecode / db local
+__pycache__/
+*.pyc
+*.sqlite3
+
+# ── Lixo de SO / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

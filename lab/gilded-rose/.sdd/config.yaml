@@ -1,0 +1,7 @@
+# Config dos hooks SDD — projeto Gilded Rose (lab brownfield)
+scope_guard:
+  on_no_active_task: warn     # warn | block | allow
+
+build:
+  command: "python -m unittest discover -s python/tests -t python"
+  max_error_lines: 6
